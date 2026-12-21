@@ -1,46 +1,222 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Inventaire surgelés – Muamer</title>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventaire surgelés</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#f4f6f9;color:#1b2430}
-header{background:#1f3a5f;color:#fff;padding:14px 16px}h1{font-size:19px;margin:0}
-.info{font-size:13px;opacity:.85;margin-top:4px}
-.tabs{display:flex;gap:6px;padding:10px 12px;position:sticky;top:0;background:#f4f6f9;z-index:2}
-.tabs button{flex:1;padding:12px;border:0;border-radius:8px;background:#dde4ee;font-size:15px;font-weight:bold}
-.tabs button.on{background:#1f3a5f;color:#fff}
-.who{padding:0 12px 8px;display:flex;gap:8px}.who input{flex:1;padding:10px;font-size:15px;border:1px solid #bbb;border-radius:8px}
-section{display:none;padding:0 12px 10px}section.on{display:block}
-.row{background:#fff;border-radius:10px;padding:10px 12px;margin:8px 0;display:flex;align-items:center;gap:10px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.row.done{border-left:5px solid #2e9e5b}
-.l{flex:1}.ref{font-weight:bold;font-size:15px}.nom{font-size:13px;color:#555}
-.row input{width:64px;padding:10px;font-size:18px;text-align:center;border:1px solid #bbb;border-radius:8px}
-.u{font-size:12px;color:#777;width:30px}
-.c{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#666}
-.hd{display:flex;padding:0 12px;font-size:12px;font-weight:bold;color:#1f3a5f}.hd .l{flex:1}.hd span{width:76px;text-align:center}
-footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;padding:10px 12px;display:flex;gap:8px}
-footer button{flex:1;padding:13px;border:0;border-radius:8px;font-size:15px;font-weight:bold;background:#2e9e5b;color:#fff}
-footer button.sec{background:#888}
-#cnt{font-size:13px;color:#555;padding:4px 12px}
-</style></head><body>
-<header><h1>Inventaire surgelés – Avelin</h1><div class="info">Compter en palettes et en colis (cartons) : palettes entières dans « Pal. », colis en plus dans « Colis ». Mettre 0 si rupture. Tout compter : chambre, préparation, palettes pas rangées.</div></header>
-<div class="tabs"><button id="b1" class="on" onclick="tab(1)">Surgelés (4)</button><button id="b2" onclick="tab(2)">GMS surgelés (60)</button></div>
-<div class="who"><input id="qui" placeholder="Compté par"><input id="heure" type="time"></div>
-<div id="cnt"></div>
-<section id="s1" class="on"></section><section id="s2"></section>
-<div style="padding:0 12px 90px"><textarea id="note" placeholder="Remarque (produit en plus, carton abîmé…)" style="width:100%;box-sizing:border-box;min-height:70px;padding:10px;font-size:15px;border:1px solid #bbb;border-radius:8px"></textarea></div>
-<footer><button onclick="wa()">Envoyer sur WhatsApp</button><button onclick="copier()" style="background:#1f3a5f">Copier</button><button class="sec" onclick="raz()">Effacer</button></footer>
+:root{--bg:#F4F1EC;--card:#FFFFFF;--ink:#1F1A16;--muted:#6E655D;--line:#E4DDD3;--field:#FFF7DA;--red:#D8432E;--wa:#1FA855;--wad:#178A45;
+ color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15120F;--card:#211C18;--ink:#F3EEE8;--muted:#B0A69C;--line:#3A322B;--field:#2E2A1B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15120F;--card:#211C18;--ink:#F3EEE8;--muted:#B0A69C;--line:#3A322B;--field:#2E2A1B;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.w{max-width:760px;margin:0 auto;padding:22px 14px 120px}
+.logos{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:16px}
+.logos img{display:block;height:auto}
+.lg-ir{width:min(160px,44%)}
+.lg-fs{width:min(150px,40%)}
+h1{font:800 34px/1 "Bricolage Grotesque",Figtree,sans-serif;margin:0}
+h1 span{color:var(--red)}
+.sub{color:var(--muted);margin:6px 0 16px;font-size:17px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.who label{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.who input{font:inherit;font-size:18px;border:2px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);color:var(--ink)}
+.help{font-size:15px;color:var(--muted);margin:12px 2px}
+.help b{color:var(--ink)}
+details.cat{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+details.cat summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px;font:800 22px "Bricolage Grotesque",sans-serif}
+details.cat summary::-webkit-details-marker{display:none}
+.dot{width:14px;height:14px;border-radius:5px;background:var(--fc);flex:none}
+.prog{margin-left:auto;font:700 14px Figtree,sans-serif;color:var(--muted);background:var(--bg);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.prog.full{background:var(--wa);color:#fff}
+details.cat summary::after{content:"▾";color:var(--muted);font-size:18px}
+details.cat[open] summary::after{content:"▴"}
+.cond{font-size:14px;color:var(--muted);padding:0 14px 10px}
+.it{border-top:1px solid var(--line);padding:12px 14px}
+.it.done{background:color-mix(in srgb,var(--wa) 8%,var(--card))}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.hd b{font-size:19px}
+.hd small{color:var(--muted);font-size:13px}
+.hd .tot{font:800 20px "Bricolage Grotesque",sans-serif;white-space:nowrap}
+.hd .tot.z{color:var(--muted);font-weight:600;font-size:15px}
+.f{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.f label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.f input{font:800 24px "Bricolage Grotesque",sans-serif;width:100%;height:50px;text-align:center;border:2px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);padding:0}
+.f input:disabled{opacity:.3}
+input:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.send{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+.send .in{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.send .info{flex:1;font-size:15px;color:var(--muted)}
+.send .info b{color:var(--ink);font-size:18px;display:block}
+.wa{display:inline-flex;align-items:center;gap:8px;font:700 18px Figtree,sans-serif;background:var(--wa);color:#fff;text-decoration:none;border-radius:14px;padding:14px 18px;border:0;cursor:pointer}
+.wa:hover{background:var(--wad)}
+.wa svg{width:22px;height:22px;fill:#fff}
+.sm{font:inherit;font-weight:700;font-size:15px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+@media (max-width:480px){.who{grid-template-columns:1fr}.f input{height:48px;font-size:22px}.send .info{font-size:13px}.wa{padding:13px 14px;font-size:17px}}
+.back{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:9px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:inherit;text-decoration:none;font-weight:700;font-size:16px}</style>
+</head>
+<body>
+<div class="w">
+  <a class="back" href="https://inter-resto.github.io/">‹ Changer de fournisseur</a>
+  <div class="logos"><img src="data:image/png;base64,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" alt="Inter-Resto" class="lg-ir"></div>
+  <h1>Inventaire <span>surgelés</span></h1>
+  <p class="sub">Compte le stock, référence par référence, puis envoie-le à Monir sur WhatsApp en 1 clic.</p>
+  <div id="recv" hidden style="background:#E3F5EA;border:2px solid var(--wa);border-radius:16px;padding:14px;margin:0 0 14px;color:#173B25"></div>
+
+  <div class="who">
+    <label>Ton prénom<input id="nom" autocomplete="name" placeholder="ex. Muamer"></label>
+    <label>WhatsApp de Monir<input id="tel" inputmode="tel" autocomplete="off" placeholder="ex. 06 12 34 56 78"></label>
+  </div>
+  <p class="help">Pour chaque produit, remplis ce que tu vois : <b>palettes entières, puis colis en plus</b> (unités si carton ouvert). Mets 0 si rupture. Compte tout : chambre, préparation, palettes pas rangées. Tout reste enregistré si tu fermes la page.</p>
+
+  <div id="list"></div>
+
+  <div class="tools">
+    <button class="sm" id="cl" style="border-color:var(--wa);color:var(--wad)">🔗 Copier le lien</button>
+    <button class="sm" id="xl" style="border-color:#1D6F42;color:#1D6F42">📊 Extraction Excel</button>
+    <button class="sm" id="fh">📎 Envoyer en fichier HTML</button>
+    <button class="sm" id="tx">💬 Envoyer en texte détaillé</button>
+    <button class="sm" id="cp">Copier le message</button>
+    <button class="sm" id="rz">Nouvel inventaire (tout vider)</button>
+  </div>
+  <textarea id="msgbox" hidden readonly style="width:100%;min-height:220px;margin-top:10px;font:15px/1.4 ui-monospace,monospace;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink)" aria-label="Message à copier"></textarea>
+  <details class="cat" id="nt" open style="--fc:#1F8A8A"><summary><span class="dot"></span>📝 Note</summary><div class="cond" style="font-size:16px">Un mot pour Monir : produit abîmé, rupture, erreur de livraison, palette à déplacer…</div><textarea id="note" maxlength="300" placeholder="ex. carton abîmé, produit pas dans la liste" style="width:calc(100% - 28px);margin:0 14px 14px;min-height:110px;font:inherit;font-size:17px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--field);color:var(--ink)" aria-label="Note pour Monir"></textarea></details>
+</div>
+
+<div class="send"><div class="in">
+  <div class="info" id="info"></div>
+  <a class="wa" id="wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Envoyer le lien</a>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-const S4=[{"ref": "POI10", "nom": "Filet saumon fumé 1 kg", "unite": "U"}, {"ref": "BACBCF", "nom": "Bacon de bœuf", "unite": "U"}, {"ref": "1399", "nom": "Potato brioche premium", "unite": "U"}, {"ref": "1390", "nom": "Bun Big Tasty 24 pcs", "unite": "U"}], G=[{"ref": "9641", "nom": "HK Mexican", "unite": "COL"}, {"ref": "9643", "nom": "HK saucisse de poulet", "unite": "COL"}, {"ref": "GMS17", "nom": "G steak haché pur bœuf", "unite": "COL"}, {"ref": "GMS18", "nom": "G burger onion", "unite": "COL"}, {"ref": "LUTFRBELG", "nom": "Frite belge Primpom", "unite": "COL"}, {"ref": "9642", "nom": "HK hamburger poulet", "unite": "COL"}, {"ref": "GMS16", "nom": "G steak façon bouchère", "unite": "COL"}, {"ref": "9629", "nom": "HK pain kebab rond", "unite": "COL"}, {"ref": "RAM044", "nom": "Melloui 5 pcs x 24", "unite": "COL"}, {"ref": "MINIFEPINARD", "nom": "Mini feuilleté épinard", "unite": "COL"}, {"ref": "DONPIST", "nom": "Donuts pistache", "unite": "COL"}, {"ref": "9655", "nom": "HK kebab bœuf", "unite": "COL"}, {"ref": "9654", "nom": "HK kebab poulet", "unite": "COL"}, {"ref": "9767", "nom": "Pain au chocolat", "unite": "COL"}, {"ref": "ASIYA5", "nom": "Cordon bleu 800 g", "unite": "COL"}, {"ref": "ROSTINATP", "nom": "Rosti", "unite": "COL"}, {"ref": "9652", "nom": "HK pizza kebab bœuf", "unite": "COL"}, {"ref": "FRT1", "nom": "Chili cheese nuggets", "unite": "U"}, {"ref": "FRT2", "nom": "Cheddar cheese jalapeño", "unite": "COL"}, {"ref": "ASIYA1", "nom": "Cornflake tenders", "unite": "COL"}, {"ref": "9766", "nom": "Croissants", "unite": "COL"}, {"ref": "ASIYA2", "nom": "Battered nuggets", "unite": "COL"}, {"ref": "GMS38", "nom": "Baby churros", "unite": "COL"}, {"ref": "9630", "nom": "HK pain kebab ovale", "unite": "COL"}, {"ref": "ASIYA4", "nom": "Tex mex wings", "unite": "COL"}, {"ref": "TARTEDAIM400", "nom": "Tarte Daim", "unite": "COL"}, {"ref": "ASIYA3", "nom": "Tempura battered", "unite": "COL"}, {"ref": "MINIFFRO", "nom": "Mini feuilleté fromage", "unite": "COL"}, {"ref": "LWMAR5", "nom": "LW Ziggy frie", "unite": "U"}, {"ref": "MINFPOMME", "nom": "Mini feuilleté pomme", "unite": "COL"}, {"ref": "9649", "nom": "HK médaillon camembert", "unite": "COL"}, {"ref": "TARTTOB", "nom": "Tarte Toblerone", "unite": "COL"}, {"ref": "9653", "nom": "HK pizza margherita", "unite": "COL"}, {"ref": "9723", "nom": "Onion rings", "unite": "COL"}, {"ref": "9644", "nom": "HK pizza poulet tikka", "unite": "COL"}, {"ref": "GMS37", "nom": "IR pommes sautées", "unite": "COL"}, {"ref": "9640", "nom": "HK escalopine", "unite": "COL"}, {"ref": "9648", "nom": "HK médaillon chèvre", "unite": "COL"}, {"ref": "LUTPDUCHE", "nom": "Pommes duchesses", "unite": "COL"}, {"ref": "LUTPQUART", "nom": "Pommes quartier", "unite": "COL"}, {"ref": "9621", "nom": "Matlouh", "unite": "COL"}, {"ref": "SAMPOULET", "nom": "Samoussa poulet", "unite": "COL"}, {"ref": "9638", "nom": "HK printanières", "unite": "COL"}, {"ref": "TARTMILKA", "nom": "Tarte Milka", "unite": "COL"}, {"ref": "9639", "nom": "HK petits pois", "unite": "COL"}, {"ref": "9633", "nom": "HK carottes", "unite": "COL"}, {"ref": "9646", "nom": "HK lahmacun", "unite": "COL"}, {"ref": "9645", "nom": "HK pizza sucuk", "unite": "COL"}, {"ref": "DONLION", "nom": "Donuts Lion", "unite": "COL"}, {"ref": "9636", "nom": "HK haricots verts", "unite": "COL"}, {"ref": "9634", "nom": "HK boulettes bœuf", "unite": "COL"}, {"ref": "GMS39", "nom": "Bûche fraise vanille", "unite": "U"}, {"ref": "GMS40", "nom": "Bûche chocolat", "unite": "U"}, {"ref": "GMS41", "nom": "Bûche café vanille", "unite": "U"}, {"ref": "GMS31", "nom": "Trompe-l'œil framboise", "unite": "U"}, {"ref": "LUTCROCQ", "nom": "Croquettes pommes de terre", "unite": "COL"}, {"ref": "9651", "nom": "HK pizza mozzarella", "unite": "COL"}, {"ref": "9637", "nom": "HK petits pois carottes", "unite": "COL"}, {"ref": "9635", "nom": "HK oignon blanc émincé", "unite": "COL"}, {"ref": "9660", "nom": "G cheddar cheese jalapeño", "unite": "COL"}], KEY="inventaire-surgeles-muamer-v2";
-let data={};try{data=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){};cnt()}
-function val(r){const p=data[r];return !!p&&(p.p!==""&&p.p!=null||p.c!==""&&p.c!=null)}
-function build(id,list){const s=document.getElementById(id);const h=document.createElement("div");h.className="hd";h.innerHTML='<div class="l">Produit</div><span>Palettes</span><span>Colis</span>';s.appendChild(h);list.forEach(p=>{const d=document.createElement("div");d.className="row";d.innerHTML=`<div class="l"><div class="ref">${p.ref}</div><div class="nom">${p.nom}</div></div><label class="c">Pal.<input inputmode="decimal" data-k="p"></label><label class="c">Colis<input inputmode="decimal" data-k="c"></label>`;const o=data[p.ref]||{};d.querySelectorAll("input").forEach(i=>{const k=i.dataset.k;if(o[k]!=null)i.value=o[k];i.oninput=()=>{const x=data[p.ref]||{};x[k]=i.value.trim();data[p.ref]=x;if(!val(p.ref))delete data[p.ref];d.classList.toggle("done",val(p.ref));save()}});d.classList.toggle("done",val(p.ref));s.appendChild(d)})}
-function tab(n){[1,2].forEach(k=>{document.getElementById("s"+k).classList.toggle("on",k===n);document.getElementById("b"+k).classList.toggle("on",k===n)})}
-function cnt(){const a=S4.filter(p=>val(p.ref)).length,b=G.filter(p=>val(p.ref)).length;document.getElementById("cnt").textContent=`Fait : surgelés ${a}/${S4.length} · GMS ${b}/${G.length}`}
-function txt(t,l){return t+"\n"+l.map(p=>{const o=data[p.ref];if(!val(p.ref))return `${p.ref} ; ${p.nom} ; non compté`;return `${p.ref} ; ${p.nom} ; ${o.p||0} pal + ${o.c||0} colis`}).join("\n")}
-function texte(){const q=document.getElementById("qui").value,h=document.getElementById("heure").value,n=document.getElementById("note").value.trim();const d=new Date().toLocaleDateString("fr-FR");return `📦 Inventaire surgelés du ${d} à ${h||"?"} – par ${q||"?"}\n\n`+txt("SURGELÉS",S4)+"\n\n"+txt("GMS SURGELÉS",G)+(n?"\n\nRemarque : "+n:"")}
-function wa(){location.href="https://wa.me/?text="+encodeURIComponent(texte())}
-function copier(){const t=texte();
- if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert("Copié ! Colle-le dans WhatsApp ou à Claude."),()=>prompt("Copie ce texte :",t))}else prompt("Copie ce texte :",t)}
-function raz(){if(confirm("Effacer tous les chiffres ?")){data={};save();document.querySelectorAll("section input").forEach(i=>i.value="");document.querySelectorAll(".row").forEach(r=>r.classList.remove("done"))}}
-build("s1",S4);build("s2",G);cnt();
-</script></body></html>
+const IT=[{"r": "POI10", "sf": "", "n": "Filet saumon fumé 1 kg", "f": "SURG"}, {"r": "BACBCF", "sf": "", "n": "Bacon de bœuf", "f": "SURG"}, {"r": "1399", "sf": "", "n": "Potato brioche premium", "f": "SURG"}, {"r": "1390", "sf": "", "n": "Bun Big Tasty 24 pcs", "f": "SURG"}, {"r": "9641", "sf": "", "n": "HK Mexican", "f": "GMS"}, {"r": "9643", "sf": "", "n": "HK saucisse de poulet", "f": "GMS"}, {"r": "GMS17", "sf": "", "n": "G steak haché pur bœuf", "f": "GMS"}, {"r": "GMS18", "sf": "", "n": "G burger onion", "f": "GMS"}, {"r": "LUTFRBELG", "sf": "", "n": "Frite belge Primpom", "f": "GMS"}, {"r": "9642", "sf": "", "n": "HK hamburger poulet", "f": "GMS"}, {"r": "GMS16", "sf": "", "n": "G steak façon bouchère", "f": "GMS"}, {"r": "9629", "sf": "", "n": "HK pain kebab rond", "f": "GMS"}, {"r": "RAM044", "sf": "", "n": "Melloui 5 pcs x 24", "f": "GMS"}, {"r": "MINIFEPINARD", "sf": "", "n": "Mini feuilleté épinard", "f": "GMS"}, {"r": "DONPIST", "sf": "", "n": "Donuts pistache", "f": "GMS"}, {"r": "9655", "sf": "", "n": "HK kebab bœuf", "f": "GMS"}, {"r": "9654", "sf": "", "n": "HK kebab poulet", "f": "GMS"}, {"r": "9767", "sf": "", "n": "Pain au chocolat", "f": "GMS"}, {"r": "ASIYA5", "sf": "", "n": "Cordon bleu 800 g", "f": "GMS"}, {"r": "ROSTINATP", "sf": "", "n": "Rosti", "f": "GMS"}, {"r": "9652", "sf": "", "n": "HK pizza kebab bœuf", "f": "GMS"}, {"r": "FRT1", "sf": "", "n": "Chili cheese nuggets", "f": "GMS"}, {"r": "FRT2", "sf": "", "n": "Cheddar cheese jalapeño", "f": "GMS"}, {"r": "ASIYA1", "sf": "", "n": "Cornflake tenders", "f": "GMS"}, {"r": "9766", "sf": "", "n": "Croissants", "f": "GMS"}, {"r": "ASIYA2", "sf": "", "n": "Battered nuggets", "f": "GMS"}, {"r": "GMS38", "sf": "", "n": "Baby churros", "f": "GMS"}, {"r": "9630", "sf": "", "n": "HK pain kebab ovale", "f": "GMS"}, {"r": "ASIYA4", "sf": "", "n": "Tex mex wings", "f": "GMS"}, {"r": "TARTEDAIM400", "sf": "", "n": "Tarte Daim", "f": "GMS"}, {"r": "ASIYA3", "sf": "", "n": "Tempura battered", "f": "GMS"}, {"r": "MINIFFRO", "sf": "", "n": "Mini feuilleté fromage", "f": "GMS"}, {"r": "LWMAR5", "sf": "", "n": "LW Ziggy frie", "f": "GMS"}, {"r": "MINFPOMME", "sf": "", "n": "Mini feuilleté pomme", "f": "GMS"}, {"r": "9649", "sf": "", "n": "HK médaillon camembert", "f": "GMS"}, {"r": "TARTTOB", "sf": "", "n": "Tarte Toblerone", "f": "GMS"}, {"r": "9653", "sf": "", "n": "HK pizza margherita", "f": "GMS"}, {"r": "9723", "sf": "", "n": "Onion rings", "f": "GMS"}, {"r": "9644", "sf": "", "n": "HK pizza poulet tikka", "f": "GMS"}, {"r": "GMS37", "sf": "", "n": "IR pommes sautées", "f": "GMS"}, {"r": "9640", "sf": "", "n": "HK escalopine", "f": "GMS"}, {"r": "9648", "sf": "", "n": "HK médaillon chèvre", "f": "GMS"}, {"r": "LUTPDUCHE", "sf": "", "n": "Pommes duchesses", "f": "GMS"}, {"r": "LUTPQUART", "sf": "", "n": "Pommes quartier", "f": "GMS"}, {"r": "9621", "sf": "", "n": "Matlouh", "f": "GMS"}, {"r": "SAMPOULET", "sf": "", "n": "Samoussa poulet", "f": "GMS"}, {"r": "9638", "sf": "", "n": "HK printanières", "f": "GMS"}, {"r": "TARTMILKA", "sf": "", "n": "Tarte Milka", "f": "GMS"}, {"r": "9639", "sf": "", "n": "HK petits pois", "f": "GMS"}, {"r": "9633", "sf": "", "n": "HK carottes", "f": "GMS"}, {"r": "9646", "sf": "", "n": "HK lahmacun", "f": "GMS"}, {"r": "9645", "sf": "", "n": "HK pizza sucuk", "f": "GMS"}, {"r": "DONLION", "sf": "", "n": "Donuts Lion", "f": "GMS"}, {"r": "9636", "sf": "", "n": "HK haricots verts", "f": "GMS"}, {"r": "9634", "sf": "", "n": "HK boulettes bœuf", "f": "GMS"}, {"r": "GMS39", "sf": "", "n": "Bûche fraise vanille", "f": "GMS"}, {"r": "GMS40", "sf": "", "n": "Bûche chocolat", "f": "GMS"}, {"r": "GMS41", "sf": "", "n": "Bûche café vanille", "f": "GMS"}, {"r": "GMS31", "sf": "", "n": "Trompe-l'œil framboise", "f": "GMS"}, {"r": "LUTCROCQ", "sf": "", "n": "Croquettes pommes de terre", "f": "GMS"}, {"r": "9651", "sf": "", "n": "HK pizza mozzarella", "f": "GMS"}, {"r": "9637", "sf": "", "n": "HK petits pois carottes", "f": "GMS"}, {"r": "9635", "sf": "", "n": "HK oignon blanc émincé", "f": "GMS"}, {"r": "9660", "sf": "", "n": "G cheddar cheese jalapeño", "f": "GMS"}];
+const CAT=[
+ ['SURG','Surgelés','colis',{u:1,c:0,p:0},'#1F6FB5'],
+ ['GMS','GMS surgelés','colis',{u:1,c:0,p:0},'#2E9E5B']
+];
+const $=id=>document.getElementById(id);
+const LS='muamer-surgeles-v1';
+let st={};try{st=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+st.v=st.v||{};st.open=st.open||{};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+if(!st.tel)st.tel='06 86 99 93 77';
+$('nom').value=st.nom||'';$('note').value=st.note||'';
+$('note').addEventListener('input',e=>{st.note=e.target.value;save();refresh()});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('tel').value=st.tel||'';
+const num=v=>{if(v==null||String(v).trim()==='')return 0;const n=+String(v).replace(',','.');return isNaN(n)?0:n};
+const has=r=>{const x=st.v[r]||{};return ['p','k','c','u'].some(f=>x[f]!=null&&String(x[f]).trim()!=='')};
+function fmt(it){const x=st.v[it.r]||{};const p=[];if(num(x.p))p.push(`${num(x.p)} pal`);if(num(x.k))p.push(`${num(x.k)} couche${num(x.k)>1?'s':''}`);if(num(x.c))p.push(`${num(x.c)} colis`);if(num(x.u))p.push(`${num(x.u)} u`);return p.length?p.join(' + '):'0'}
+function total(it,k){const x=st.v[it.r]||{};return num(x.p)*(k.p||0)*k.u+num(x.k)*(k.c||0)*k.u+num(x.c)*k.u+num(x.u)}
+function build(){
+  let h='';
+  CAT.forEach(([f,t,w,k,col])=>{const its=IT.filter(i=>i.f===f);if(!its.length)return;
+    h+=`<details class="cat" data-f="${f}" style="--fc:${col}"${st.open[f]?' open':''}><summary><span class="dot"></span>${t}<span class="prog" data-p="${f}"></span></summary>
+    <div class="cond">Compte les palettes entières, puis les colis en plus.</div>`;
+    its.forEach(it=>{const x=st.v[it.r]||{};const inp=(fl,lab,dis)=>`<label>${lab}<input inputmode="decimal" autocomplete="off" data-r="${it.r}" data-k="${fl}" value="${x[fl]??''}"${dis?' disabled':''} aria-label="${lab} ${it.n} ${t}"></label>`;
+      h+=`<div class="it" data-it="${it.r}"><div class="hd"><div><b>${it.n}</b> <small>${it.sf||it.r}</small></div><span class="tot" data-t="${it.r}"></span></div>
+      <div class="f">${inp('p','Palettes')}${inp('k','Couches',!k.c)}${inp('c','Colis')}${inp('u','Unités')}</div></div>`});
+    h+='</details>'});
+  $('list').innerHTML=h;
+}
+function refresh(){
+  let done=0;
+  CAT.forEach(([f,t,w,k])=>{const its=IT.filter(i=>i.f===f);const d=its.filter(i=>has(i.r)).length;done+=d;
+    const pg=document.querySelector(`[data-p="${CSS.escape(f)}"]`);if(pg){pg.textContent=`${d} / ${its.length}`;pg.classList.toggle('full',d===its.length)}
+    its.forEach(it=>{const el=document.querySelector(`[data-t="${CSS.escape(it.r)}"]`),row=document.querySelector(`[data-it="${CSS.escape(it.r)}"]`);
+      if(has(it.r)){el.textContent=fmt(it);el.classList.remove('z');row.classList.add('done')}else{el.textContent='pas compté';el.classList.add('z');row.classList.remove('done')}})});
+  $('info').innerHTML=`<b>${done} / ${IT.length} produits comptés</b>${done<IT.length?'Les produits vides partent comme « pas compté ».':'Inventaire complet ✔'}`;
+  const msg=message();const tel=String(st.tel||'').replace(/\D/g,'').replace(/^0(\d{9})$/,'33$1');
+  $('wa').href=`https://wa.me/${tel}?text=${encodeURIComponent(linkMsg())}`;const fb=$('fbt');if(fb)fb.value=linkMsg();
+}
+function message(){
+  const d=new Date();let m=`📦 *INVENTAIRE SURGELÉS*\n${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${st.nom?` · par ${st.nom}`:''}\n`;
+  const miss=[];
+  CAT.forEach(([f,t,w,k])=>{const its=IT.filter(i=>i.f===f);const ok=its.filter(i=>has(i.r));its.filter(i=>!has(i.r)).forEach(i=>miss.push(`${i.n} (${t})`));if(!ok.length)return;
+    m+=`\n*${t}*\n`;
+    ok.forEach(it=>{const x=st.v[it.r]||{};const parts=[];if(num(x.p))parts.push(`${num(x.p)} pal`);if(num(x.k))parts.push(`${num(x.k)} couche${num(x.k)>1?'s':''}`);if(num(x.c))parts.push(`${num(x.c)} colis`);if(num(x.u))parts.push(`${num(x.u)} u`);
+      m+=`• ${it.r} ${it.n} : *${fmt(it)}*\n`})});
+  if(miss.length)m+=`\n⚠ Pas compté : ${miss.join(', ')}\n`;
+  if((st.note||'').trim())m+=`\n📝 *Note :* ${st.note.trim()}\n`;
+  return m;
+}
+$('list').addEventListener('input',e=>{const i=e.target;if(!i.dataset.r)return;(st.v[i.dataset.r]=st.v[i.dataset.r]||{})[i.dataset.k]=i.value;save();refresh()});
+$('list').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f){st.open[d.dataset.f]=d.open;save()}},true);
+$('nom').addEventListener('input',e=>{st.nom=e.target.value;save();refresh()});
+$('tel').addEventListener('input',e=>{st.tel=e.target.value;save();refresh()});
+$('cp').onclick=async()=>{const b=$('cp');const msg=message();let ok=false;try{await navigator.clipboard.writeText(msg);ok=true}catch(e){}if(!ok){const ta=$('msgbox');ta.hidden=false;ta.value=msg;ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(e){}}b.textContent=ok?'Copié ✔ → colle-le dans WhatsApp':'Sélectionne le texte et copie-le';setTimeout(()=>b.textContent='Copier le message',2500)};
+const sendFile=async()=>{
+  const name=`inventaire_surgeles_${new Date().toISOString().slice(0,10)}.html`;const file=new File([report()],name,{type:'text/html'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Inventaire surgelés'});return}}catch(err){if(err&&err.name==='AbortError')return}
+  try{const dl=await (window.claude?.use?.('downloads')||Promise.resolve(null)).catch(()=>null);if(dl){await dl.save({filename:name,data:file})}else{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove()}}catch(_){}
+  $('info').innerHTML='<b>Fichier HTML téléchargé</b>Ouvre WhatsApp → trombone → Document → choisis le fichier.';
+};
+function waSend(txt){
+  const tel=String(st.tel||'').replace(/\D/g,'').replace(/^0(\d{9})$/,'33$1');const t=encodeURIComponent(txt);
+  const q=`${tel?`phone=${tel}&`:''}text=${t}`;const app=`whatsapp://send?${q}`,web=`https://api.whatsapp.com/send?${q}`;
+  let left=false;const h=()=>{if(document.hidden)left=true};document.addEventListener('visibilitychange',h);
+  try{window.location.href=app}catch(_){}
+  setTimeout(()=>{document.removeEventListener('visibilitychange',h);if(left)return;let w=null;try{w=window.open(web,'_blank')}catch(_){}if(!w){try{window.top.location.href=web}catch(_){window.location.href=web}}},1200);
+}
+const PREV='https://claude.ai/artifact/61Ar6gSo1b7knB9HenqpsE',INV=(/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname))?location.href.split('#')[0]:'https://inter-resto.github.io/muamer-surgeles/';
+const ri=v=>Math.max(0,Math.round(num(v)));
+function invHash(){const d=new Date(),p=n=>String(n).padStart(2,'0');const nom=(st.nom||'x').normalize('NFD').replace(/[^A-Za-z0-9]/g,'').slice(0,20)||'x';
+  let h=`inv2-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}-${nom}`;
+  CAT.forEach(([f,t,w,k])=>IT.filter(i=>i.f===f&&has(i.r)).forEach(it=>{const x=st.v[it.r]||{};h+=`-${it.r}-${ri(x.p)}-${ri(x.k)}-${ri(x.c)}-${ri(x.u)}`}));
+  const nt=(st.note||'').trim().slice(0,300);if(nt)h+='-note-'+[...new TextEncoder().encode(nt)].map(b=>b.toString(16).padStart(2,'0')).join('');return h}
+function linkMsg(){const n=IT.filter(i=>has(i.r)).length;const d=new Date();return `📦 Inventaire surgelés du ${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${st.nom?' par '+st.nom:''} : ${n}/${IT.length} produits comptés.${(st.note||'').trim()?'\n📝 '+st.note.trim():''}\n👉 ${INV}#${invHash()}`}
+$('wa').addEventListener('click',async e=>{refresh();const mob=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(mob&&navigator.share){e.preventDefault();try{await navigator.share({text:linkMsg()});return}catch(err){if(err&&err.name==='AbortError')return}}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(ios){e.preventDefault();const u=$('wa').href;try{window.top.location.href=u}catch(_){window.location.href=u}}});
+$('cl').addEventListener('click',async()=>{const b=$('cl'),lab='🔗 Copier le lien',t=linkMsg();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
+  if(!ok){const ta=$('msgbox');ta.hidden=false;ta.value=t;ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(_){}}
+  b.textContent=ok?'✔ Copié → colle-le dans WhatsApp':'Sélectionne le texte ci-dessous et copie-le';setTimeout(()=>b.textContent=lab,3000)});
+$('fh').addEventListener('click',e=>{e.preventDefault();sendFile()});
+$('tx').addEventListener('click',e=>{e.preventDefault();waSend(message())});
+$('rz').onclick=()=>{if(confirm('Effacer tout l’inventaire pour en commencer un nouveau ?')){st.v={};st.note='';$('note').value='';save();build();refresh()}};
+function report(){
+  const d=new Date(),items=[];let rows='';
+  CAT.forEach(([f,t,w,k])=>{const its=IT.filter(i=>i.f===f);rows+=`<tr class="g"><td colspan="4">${t}</td></tr>`;
+    its.forEach(it=>{const x=st.v[it.r]||{};const ok=has(it.r);const tot=ok?total(it,k):null;
+      items.push({r:it.r,sf:it.sf,n:it.n,f,unit:w,total:tot,p:num(x.p),k:num(x.k),c:num(x.c),u:num(x.u)});
+      const parts=[];if(num(x.p))parts.push(num(x.p)+' pal');if(num(x.k))parts.push(num(x.k)+' couche(s)');if(num(x.c))parts.push(num(x.c)+' colis');if(num(x.u))parts.push(num(x.u)+' u');
+      rows+=`<tr${ok?'':' class="m"'}><td>${it.r}<br><small>${it.sf}</small></td><td>${it.n}</td><td class="n"><b>${ok?tot.toLocaleString('fr-FR')+' '+w:'pas compté'}</b></td><td>${parts.join(' + ')}</td></tr>`})});
+  const data={type:'inventaire-surgeles',v:1,date:d.toISOString(),nom:st.nom||'',items};
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inventaire surgelés ${d.toLocaleDateString('fr-FR')}</title><style>body{font:16px/1.4 system-ui,sans-serif;margin:0;padding:16px;color:#1F1A16;background:#fff}h1{font-size:24px;margin:0}p{color:#6E655D;margin:4px 0 12px}table{width:100%;border-collapse:collapse}td{padding:7px 8px;border-bottom:1px solid #E4DDD3;vertical-align:top}td.n{text-align:right;white-space:nowrap}tr.g td{background:#F4F1EC;font-weight:700;font-size:17px}tr.m td{color:#B0A69C}small{color:#6E655D}</style></head><body><h1>📦 Inventaire surgelés</h1><p>${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${st.nom?' · par '+st.nom:''}</p>${(st.note||'').trim()?`<p style="color:#1F1A16;background:#FFF7DA;padding:8px 10px;border-radius:8px">📝 <b>Note :</b> ${esc(st.note.trim())}</p>`:''}<table>${rows}</table><script type="application/json" id="inv-data">${JSON.stringify(data).replace(/</g,'\\u003c')}<\/script></body></html>`;
+}
+const oldFileShare=async()=>{const b=$('fh');const lab='📎 Envoyer en fichier (HTML)';const name=`inventaire_surgeles_${new Date().toISOString().slice(0,10)}.html`;
+  const file=new File([report()],name,{type:'text/html'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Inventaire surgelés',text:message()});b.textContent='Envoyé ✔'}
+    else{const dl=await window.claude?.use?.('downloads').catch(()=>null);if(dl){await dl.save({filename:name,data:file})}else{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove()}b.textContent='Fichier téléchargé → envoie-le sur WhatsApp'}}
+  catch(e){if(e&&e.name==='AbortError'){b.textContent=lab;return}b.textContent='Impossible, utilise Copier'}setTimeout(()=>b.textContent=lab,3000)};
+function loadFromHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h.startsWith('inv2-'))return false;
+  let t=h.split('-');let NOTE='';const ni=t.indexOf('note');if(ni>3){try{NOTE=new TextDecoder().decode(new Uint8Array(((t[ni+1]||'').match(/../g)||[]).map(x=>parseInt(x,16))))}catch(_){}t=t.slice(0,ni)}const dt=t[1]||'',tm=t[2]||'',nom=t[3]||'x';const v={};
+  for(let i=4;i+4<t.length;i+=5){const r=t[i];if(!IT.some(x=>x.r===r))continue;const o={};['p','k','c','u'].forEach((f,j)=>{const n=+t[i+1+j];if(n)o[f]=String(n)});if(!Object.keys(o).length)o.u='0';v[r]=o}
+  st.v=v;save();build();refresh();
+  const by=nom!=='x'?nom:'le magasinier';let ph=`inv-${dt}-${tm}-${nom}`;CAT.forEach(([f,tt,w,k])=>IT.filter(i=>i.f===f&&v[i.r]).forEach(it=>{ph+=`-${it.r}-${Math.round(total(it,k))}`}));
+  const b=$('recv');b.hidden=false;b.innerHTML=`<b style="font-size:19px">📲 Inventaire reçu de ${by}</b><br>Du ${dt.slice(6,8)}/${dt.slice(4,6)}/${dt.slice(0,4)} à ${tm.slice(0,2)}h${tm.slice(2)} · ${Object.keys(v).length} produits comptés. Les cases ci-dessous sont remplies avec ses chiffres.${NOTE?`<div style="margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px;color:#1F1A16">📝 <b>Note :</b> ${esc(NOTE)}</div>`:''}`;
+  return true}
+
+$('xl').addEventListener('click',async()=>{const b=$('xl'),lab='📊 Extraction Excel';
+  try{if(!window.XLSX)throw new Error('lib');const d=new Date();
+    const aoa=[['INVENTAIRE SURGELÉS'],['Date',d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})],['Fait par',st.nom||''],['Note',(st.note||'').trim()],[],['Catégorie','Réf.','Code','Produit','Palettes','Couches','Colis','Unités','Total','Unité']];
+    let n=0;CAT.forEach(([f,tt,w,k])=>IT.filter(i=>i.f===f).forEach(it=>{const x=st.v[it.r]||{};const ok=has(it.r);if(ok)n++;
+      aoa.push([tt,it.r,it.sf||'',it.n,num(x.p)||null,num(x.k)||null,num(x.c)||null,num(x.u)||null,ok?total(it,k):'pas compté',w])}));
+    aoa.push([],['','','','Produits comptés',n+' / '+IT.length]);
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:20},{wch:10},{wch:11},{wch:20},{wch:9},{wch:9},{wch:8},{wch:8},{wch:11},{wch:9}];
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Inventaire');
+    const name=`inventaire_surgeles_${d.toISOString().slice(0,10)}.xlsx`;const blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const dl=await (window.claude?.use?.('downloads')||Promise.resolve(null)).catch(()=>null);
+    if(dl){await dl.save({filename:name,data:blob})}else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    b.textContent='✔ Excel téléchargé'}catch(e){b.textContent='Impossible, réessaie'}
+  setTimeout(()=>b.textContent=lab,2500)});
+build();refresh();loadFromHash();window.addEventListener('hashchange',loadFromHash);
+</script>
+</body>
+</html>
